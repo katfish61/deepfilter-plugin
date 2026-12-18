@@ -1,0 +1,15 @@
+diff --git a/modules/juce_audio_plugin_client/juce_audio_plugin_client_AU_1.mm b/modules/juce_audio_plugin_client/juce_audio_plugin_client_AU_1.mm
+index 8e13752..ee0b5ca 100644
+--- a/modules/juce_audio_plugin_client/juce_audio_plugin_client_AU_1.mm
++++ b/modules/juce_audio_plugin_client/juce_audio_plugin_client_AU_1.mm
+@@ -684,7 +684,9 @@ ComponentResult GetProperty (AudioUnitPropertyID inID,
+                         {
+                             if (auto* param = getParameterForAUParameterID (pv->inParamID))
+                             {
+-                                const float value = (float) *(pv->inValue);
++                                // inValue NULL means the current value (Apple's AudioUnitProperties.h)
++                                const float value = pv->inValue != nullptr ? (float) *(pv->inValue)
++                                                                           : param->getValue() * getMaximumParameterValue (param);
+                                 String text;
+ 
+                                 if (LegacyAudioParameter::isLegacy (param))

@@ -1,0 +1,19 @@
+[package]
+name = "dfwrap"
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+description = "C interface to DeepFilterNet 3 (built-in model) for the plug-in"
+
+[lib]
+crate-type = ["staticlib"]
+
+[dependencies]
+deep_filter = { path = "../../third_party/DeepFilterNet/libDF", default-features = false, features = ["tract", "default-model"] }
+ndarray = "^0.15"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+panic = "unwind"
