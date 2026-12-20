@@ -53,14 +53,15 @@ void DeepFilterEditor::paint(juce::Graphics& g) {
 
     juce::String status;
     bool warn = false;
+    const double sr = proc.currentRate();
     if (!proc.rateOk) {
-        status = "Needs a 48 kHz session: passing audio through";
-        warn = true;
-    } else if (!proc.modelOk) {
-        status = "Model failed to load: passing audio through";
+        status = "Can't run at " + juce::String(sr / 1000.0, 1) + " kHz: passing audio through";
         warn = true;
     } else {
-        status = "48 kHz  \xc2\xb7  delay 40 ms (compensated by the host)";
+        const auto khz = std::abs(sr - std::round(sr / 1000.0) * 1000.0) < 1.0 ? juce::String(sr / 1000.0, 0)
+                                                                               : juce::String(sr / 1000.0, 1);
+        status = khz + " kHz  \xc2\xb7  delay " + juce::String(juce::roundToInt(proc.getLatencySamples() * 1000.0 / sr))
+               + " ms (compensated by the host)";
     }
     g.setColour(warn ? kWarn : kDim);
     g.drawText(juce::String::fromUTF8(status.toRawUTF8()), 16, 236, getWidth() - 32, 16, juce::Justification::centredLeft);

@@ -51,19 +51,24 @@ void DeepFilterProcessor::freeStates() {
 void DeepFilterProcessor::prepareToPlay(double sampleRate, int) {
     freeStates();
     rate = sampleRate;
-    rateOk = std::abs(sampleRate - kRate) < 1.0;
+    const float lim = pReduction->load() >= kFull ? 100.0f : pReduction->load();
+    const auto sr = (unsigned)std::lround(sampleRate);
     bool ok = true;
-    if (rateOk) {
-        const float lim = pReduction->load() >= kFull ? 100.0f : pReduction->load();
-        for (int c = 0; c < kMaxCh; c++) {
-            st[c] = dfw_create(lim);
-            ok = ok && st[c] != nullptr;
-        }
-        lastAtten = lim;
-        if (st[0]) hop = (int)dfw_frame_length(st[0]);
+    for (int c = 0; c < kMaxCh; c++) {
+        st[c] = dfw_create(lim, sr);
+        ok = ok && st[c] != nullptr;
     }
-    modelOk = ok;
-    latency = hop + kModelDelay;  // the same at every rate, so switching never moves the audio
+    lastAtten = lim;
+    if (ok) {
+        hop = (int)dfw_frame_length(st[0]);
+        latency = hop + (int)dfw_delay(st[0]);
+    } else {  // unsupported rate (or no model): pass through, delayed 40 ms like the real thing
+        freeStates();
+        hop = juce::jmax(1, (int)std::lround(sampleRate / 100.0));
+        latency = (int)std::lround(sampleRate * 0.04);
+    }
+    rateOk = ok;
+    modelOk = true;
     setLatencySamples(latency);
     for (int c = 0; c < kMaxCh; c++) {
         inBuf[c].assign((size_t)hop, 0.0f);

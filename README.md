@@ -6,9 +6,12 @@ A speech noise-reduction plug-in (AU and VST3 on macOS; AAX for Pro Tools to fol
 - **Max reduction** 3–60 dB, or **Full** (no limit). Sets the most it takes off, so the background stays natural.
   Measured: 6 → 6.0 dB, 18 → 18.0 dB, Full → about 48 dB on steady noise.
 - **Mix** (cleaned vs original, kept in time with each other) and **Output** (±12 dB).
-- **Delay: 40 ms (1920 samples)**, reported to the host, which compensates on playback. The original is delayed
-  the same when bypassed, at Mix 0 and in non-48 kHz sessions, so switching never moves the audio.
-- **48 kHz only** (DeepFilterNet's rate). At other rates it passes the audio through and says so.
+- **Any session rate from 8 to 192 kHz** (a multiple of 100 Hz: 44.1, 48, 88.2, 96, 176.4, 192 kHz...). The model
+  runs at 48 kHz; at other rates the wrapper resamples to and from it (rubato, in 10 ms blocks).
+- **Delay: 40 ms at 48 kHz (1920 samples)**, about 50 ms at other rates (44.1 kHz: 2278 samples; 96 kHz: 4800),
+  reported to the host, which compensates on playback. The original is delayed the same when bypassed and at
+  Mix 0, so switching never moves the audio. The resampling delay is padded to whole samples, so Mix blends
+  without comb filtering (`cargo test --release` in rust/dfwrap checks this at six rates).
 - Mono or stereo (each channel cleaned separately). About 8% of one core of a 2020 Intel i5 per channel.
 
 ## Build (macOS)
@@ -28,7 +31,7 @@ needs the Rust library built for both `x86_64-apple-darwin` and `aarch64-apple-d
 ## Tests (`tools/`)
 - `dfwtest.c`: speed and delay of the library on its own (`clang -O2 dfwtest.c ../rust/dfwrap/target/release/libdfwrap.a -framework Security -framework CoreFoundation`).
 - `limtest.c`: checks that the reduction limit is exact.
-- `render.swift`: renders noisy speech (`say` + synthetic hiss, rumble and hum) through the installed AU and
+- `render.swift [rate]`: renders noisy speech (`say` + synthetic hiss, rumble and hum) through the installed AU and
   checks that the delay matches the report to the sample and how much noise is removed. It writes
   `out/noisy.wav` and `out/cleaned-*.wav`. AU parameters are 0–1, so the test converts the values.
 - `auval -v aufx Dfn3 Ktny`: Apple's AU validation.

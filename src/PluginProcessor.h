@@ -5,12 +5,12 @@
 #include <vector>
 #include "dfwrap.h"
 
-// DeepFilterNet 3 noise reduction for speech. Works at 48 kHz (other rates pass through, delayed the same).
-// Latency: one 10 ms frame of buffering + the model's own 30 ms = 1920 samples, reported to the host.
+// DeepFilterNet 3 noise reduction for speech. The model runs at 48 kHz; at other rates the wrapper resamples.
+// Latency: one 10 ms frame of buffering + the model's own 30 ms (+ a few ms of resampling away from 48 kHz),
+// reported to the host: 1920 samples at 48 kHz.
 class DeepFilterProcessor : public juce::AudioProcessor {
 public:
-    static constexpr int kRate = 48000;
-    static constexpr int kModelDelay = 1440;  // measured (tools/dfwtest)
+    static constexpr int kModelDelay = 1440;  // at 48 kHz, measured (tools/dfwtest)
     static constexpr int kMaxCh = 2;
 
     DeepFilterProcessor();
@@ -46,7 +46,7 @@ private:
     void run(juce::AudioBuffer<float>&, bool bypassed);
     void freeStates();
 
-    double rate = kRate;
+    double rate = 48000;
     int hop = 480, latency = 480 + kModelDelay;
     std::array<Dfw*, kMaxCh> st {};
     std::array<std::vector<float>, kMaxCh> inBuf, outBuf, dry;  // frame in, frame out, dry delay line

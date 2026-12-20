@@ -2,7 +2,7 @@
 #include <stdlib.h>
 #include <math.h>
 typedef struct Dfw Dfw;
-Dfw *dfw_create(float); size_t dfw_frame_length(const Dfw *); void dfw_set_atten_lim(Dfw *, float);
+Dfw *dfw_create(float, unsigned); size_t dfw_frame_length(const Dfw *); void dfw_set_atten_lim(Dfw *, float);
 int dfw_process(Dfw *, const float *, float *); void dfw_free(Dfw *);
 int main(void) {
   const int n = 48000 * 3; float *in = malloc(n * 4), *out = malloc(n * 4); srand(3);
@@ -10,7 +10,7 @@ int main(void) {
   float lims[] = { 6, 18, 40, 100 };
   for (int k = 0; k < 4; k++) {
     for (int mode = 0; mode < 2; mode++) {
-      Dfw *st = mode ? dfw_create(100) : dfw_create(lims[k]);
+      Dfw *st = mode ? dfw_create(100, 48000) : dfw_create(lims[k], 48000);
       if (mode) dfw_set_atten_lim(st, lims[k]);
       int hop = dfw_frame_length(st);
       for (int f = 0; f < n / hop; f++) dfw_process(st, in + f * hop, out + f * hop);
