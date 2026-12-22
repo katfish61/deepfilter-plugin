@@ -12,7 +12,8 @@ A speech noise-reduction plug-in (AU and VST3 on macOS; AAX for Pro Tools to fol
   reported to the host, which compensates on playback. The original is delayed the same when bypassed and at
   Mix 0, so switching never moves the audio. The resampling delay is padded to whole samples, so Mix blends
   without comb filtering (`cargo test --release` in rust/dfwrap checks this at six rates).
-- Mono or stereo (each channel cleaned separately). About 8% of one core of a 2020 Intel i5 per channel.
+- Mono or stereo (each channel cleaned separately). About 8% of one core of a 2020 Intel i5 per channel;
+  about 1% on an M6 (library only, `dfwtest`).
 
 ## Build (macOS)
 Needs Xcode command-line tools, CMake, Ninja and Rust (`rustup`). The sources it builds on go in `third_party/`:
@@ -25,11 +26,13 @@ git clone --depth 1 --branch 8.0.4  https://github.com/juce-framework/JUCE.git  
 no model file to ship. It catches any Rust panic so a failure can't take the host down. Its `Cargo.lock` pins
 `time` 0.3.36: the 0.3.28 in DeepFilterNet's lock file doesn't compile with current Rust.
 
-The build is for this Mac's architecture only (`CMAKE_OSX_ARCHITECTURES` in `build.sh`). A universal build
-needs the Rust library built for both `x86_64-apple-darwin` and `aarch64-apple-darwin`, joined with `lipo`.
+The build is universal (Apple silicon and Intel): `build.sh` builds the Rust library for `aarch64-apple-darwin` and
+`x86_64-apple-darwin` and joins them with `lipo`. It builds in `~/Library/Caches/deepfilter-denoise-build` (set
+`BUILD` to change it), not in this folder: bundles left in the iCloud-synced project folder ended up marked
+`com.apple.quarantine`, and macOS then hung when loading the VST3.
 
 ## Tests (`tools/`)
-- `dfwtest.c`: speed and delay of the library on its own (`clang -O2 dfwtest.c ../rust/dfwrap/target/release/libdfwrap.a -framework Security -framework CoreFoundation`).
+- `dfwtest.c`: speed and delay of the library on its own (`clang -O2 dfwtest.c ../rust/dfwrap/target/universal/libdfwrap.a -framework Security -framework CoreFoundation`).
 - `limtest.c`: checks that the reduction limit is exact.
 - `render.swift [rate]`: renders noisy speech (`say` + synthetic hiss, rumble and hum) through the installed AU and
   checks that the delay matches the report to the sample and how much noise is removed. It writes
@@ -38,7 +41,7 @@ needs the Rust library built for both `x86_64-apple-darwin` and `aarch64-apple-d
 
 ## AAX (Pro Tools)
 The AAX SDK 2.10.0 (from my.avid.com, not redistributed) goes in `third_party/aax/aax-sdk-2-10-0`; when it's
-there, `build.sh` also builds the AAX. The unsigned `.aaxplugin` stays in `build/aax-unsigned/`, not in the
+there, `build.sh` also builds the AAX. The unsigned `.aaxplugin` stays in `aax-unsigned/` in the build folder, not in the
 system plug-ins folder: only the **Pro Tools Developer** build loads unsigned plug-ins. Retail Pro Tools needs it
 signed with PACE's tools (Avid's request: audiosdk@avid.com). Avid's AAX Validator (DSH) is a separate download
 from my.avid.com. Results here (DSH 2024.6, x86_64): all tests pass except `test.cycle_counts` (HDX DSP plug-ins

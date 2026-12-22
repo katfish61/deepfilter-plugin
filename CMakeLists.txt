@@ -16,7 +16,7 @@ else()
 endif()
 
 # DeepFilterNet (Rust) through our small C wrapper: built by build.sh with cargo
-set(DFWRAP_LIB ${CMAKE_SOURCE_DIR}/rust/dfwrap/target/release/libdfwrap.a)
+set(DFWRAP_LIB ${CMAKE_SOURCE_DIR}/rust/dfwrap/target/universal/libdfwrap.a)
 
 juce_add_plugin(DeepFilterDenoise
     COMPANY_NAME "Keith Tunney"
