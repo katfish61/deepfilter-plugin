@@ -3,6 +3,8 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 export PATH="$HOME/.cargo/bin:$PATH"
+# oldest macOS the plug-ins run on (for Rust, its C parts and CMake alike; without it they need the build Mac's own version)
+export MACOSX_DEPLOYMENT_TARGET=11.0
 TARGETS=(aarch64-apple-darwin x86_64-apple-darwin)
 rustup target add "${TARGETS[@]}"
 (cd rust/dfwrap && cargo build --release --locked "${TARGETS[@]/#/--target=}"
@@ -16,5 +18,6 @@ done
 # Build outside Documents: bundles left in this (iCloud-synced) folder ended up marked com.apple.quarantine, and macOS
 # then hung or refused to load the new VST3.
 BUILD="${BUILD:-$HOME/Library/Caches/deepfilter-denoise-build}"
-cmake -S . -B "$BUILD" -G Ninja -DCMAKE_BUILD_TYPE=Release "-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64"
+cmake -S . -B "$BUILD" -G Ninja -DCMAKE_BUILD_TYPE=Release "-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64" \
+  -DCMAKE_OSX_DEPLOYMENT_TARGET="$MACOSX_DEPLOYMENT_TARGET"
 cmake --build "$BUILD"

@@ -49,6 +49,11 @@ from my.avid.com. Results here (DSH 2024.6, x86_64): all tests pass except `test
 only; nothing to run on a Native plug-in without HDX) and `test.page_table.load` ("Failed to load page tables
 library": the validator's own library; page tables are optional control-surface layouts).
 
+## Sharing it
+`./release.sh` signs all three plug-ins, puts them in a disk image with install notes, has Apple notarize it and
+checks the result (`--help` for the one-off login). It refuses to go on unless each plug-in runs on macOS 11 or
+later on both chips: `MACOSX_DEPLOYMENT_TARGET` in `build.sh` sets that, and without it they needed macOS 26.5.
+
 ## Local fixes to JUCE (`patches/`, applied by `build.sh`)
 - `juce-au-string-from-current-value.patch`: JUCE 8.0.4's AU crashed the host when asked for a control's text
   without a value, which Apple's API defines as "the current value".

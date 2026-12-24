@@ -59,11 +59,11 @@ if [ "$INSTALL" = 1 ] && { pgrep -x "Pro Tools" || pgrep -x "Pro Tools Developer
   die "quit Pro Tools first, then run this again"
 fi
 
-# sign a fresh copy, so the unsigned build stays as it was
+# sign a fresh copy, so the unsigned build stays as it was (--dsigharden: the hardened runtime Apple wants for notarizing)
 rm -rf "$OUT"
 mkdir -p "$(dirname "$OUT")"
 ditto "$SRC" "$OUT"
-"$WRAPTOOL" sign --verbose --account "$ACCOUNT" --signid "$SIGN_ID" --wcguid "$GUID" --in "$OUT" \
+"$WRAPTOOL" sign --verbose --dsigharden --account "$ACCOUNT" --signid "$SIGN_ID" --wcguid "$GUID" --in "$OUT" \
   || { rm -rf "$OUT"; die "signing failed (first time? run ./sign-aax.sh --login)"; }
 
 echo "Checking the signatures..."
