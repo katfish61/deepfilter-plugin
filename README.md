@@ -43,7 +43,8 @@ The build is universal (Apple silicon and Intel): `build.sh` builds the Rust lib
 The AAX SDK 2.10.0 (from my.avid.com, not redistributed) goes in `third_party/aax/aax-sdk-2-10-0`; when it's
 there, `build.sh` also builds the AAX. The unsigned `.aaxplugin` stays in `aax-unsigned/` in the build folder, not in the
 system plug-ins folder: only the **Pro Tools Developer** build loads unsigned plug-ins. Retail Pro Tools needs it
-signed with PACE's tools (Avid's request: audiosdk@avid.com). Avid's AAX Validator (DSH) is a separate download
+signed with PACE's tools (Avid's request: audiosdk@avid.com). `./sign-aax.sh` does the signing
+(`--help` for the steps). Avid's AAX Validator (DSH) is a separate download
 from my.avid.com. Results here (DSH 2024.6, x86_64): all tests pass except `test.cycle_counts` (HDX DSP plug-ins
 only; nothing to run on a Native plug-in without HDX) and `test.page_table.load` ("Failed to load page tables
 library": the validator's own library; page tables are optional control-surface layouts).
