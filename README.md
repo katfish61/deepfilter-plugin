@@ -1,6 +1,6 @@
 # DeepFilter Denoise
 
-A speech noise-reduction plug-in (AU and VST3 on macOS; AAX for Pro Tools to follow) built on
+A speech noise-reduction plug-in (AU, VST3 and AAX, for macOS 11 or later) built on
 [DeepFilterNet 3](https://github.com/Rikorose/DeepFilterNet) by Hendrik Schröter et al.
 
 - **Max reduction** 3–60 dB, or **Full** (no limit). Sets the most it takes off, so the background stays natural.
@@ -40,12 +40,11 @@ The build is universal (Apple silicon and Intel): `build.sh` builds the Rust lib
 - `auval -v aufx Dfn3 Ktny`: Apple's AU validation.
 
 ## AAX (Pro Tools)
-The AAX SDK 2.10.0 (from my.avid.com, not redistributed) goes in `third_party/aax/aax-sdk-2-10-0`; when it's
-there, `build.sh` also builds the AAX. The unsigned `.aaxplugin` stays in `aax-unsigned/` in the build folder, not in the
+`build.sh` builds the AAX too, with the copy of Avid's AAX SDK that comes with JUCE. The unsigned `.aaxplugin` stays in `aax-unsigned/` in the build folder, not in the
 system plug-ins folder: only the **Pro Tools Developer** build loads unsigned plug-ins. Retail Pro Tools needs it
 signed with PACE's tools (Avid's request: audiosdk@avid.com). `./sign-aax.sh` does the signing
 (`--help` for the steps). Avid's AAX Validator (DSH) is a separate download
-from my.avid.com. Results here (DSH 2024.6, x86_64): all tests pass except `test.cycle_counts` (HDX DSP plug-ins
+from my.avid.com. Results for 0.1.0 (DSH 2024.6, x86_64): all tests pass except `test.cycle_counts` (HDX DSP plug-ins
 only; nothing to run on a Native plug-in without HDX) and `test.page_table.load` ("Failed to load page tables
 library": the validator's own library; page tables are optional control-surface layouts).
 
@@ -58,7 +57,15 @@ later on both chips: `MACOSX_DEPLOYMENT_TARGET` in `build.sh` sets that, and wit
 - `juce-au-string-from-current-value.patch`: JUCE 8.0.4's AU crashed the host when asked for a control's text
   without a value, which Apple's API defines as "the current value".
 
-## Licences
-DeepFilterNet: MIT or Apache-2.0. JUCE 8: AGPLv3, or JUCE's own licence (free Starter tier). This project's
-licence is still to be chosen. Sharing builds of it under JUCE's AGPL option means publishing this source under
-AGPLv3.
+## Licence
+DeepFilter Denoise is free software: Copyright (C) 2026 Keith Tunney, licensed under the
+[GNU Affero General Public License, version 3](LICENSE). It comes with no warranty. `rust/dfwrap` (the C interface to
+DeepFilterNet) can also be used on its own under MIT or Apache-2.0.
+
+It is built from:
+- [DeepFilterNet](https://github.com/Rikorose/DeepFilterNet) v0.5.6: MIT or Apache-2.0
+- [JUCE](https://github.com/juce-framework/JUCE) 8.0.4: used under AGPLv3. It includes Avid's AAX SDK and Steinberg's
+  VST 3 SDK, both used under GPLv3
+- the Rust crates listed in `rust/dfwrap/Cargo.lock`, each under its own licence
+
+VST is a trademark of Steinberg Media Technologies GmbH. Pro Tools and AAX are trademarks of Avid Technology, Inc.

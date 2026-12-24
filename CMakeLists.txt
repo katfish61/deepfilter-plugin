@@ -1,19 +1,13 @@
 cmake_minimum_required(VERSION 3.22)
-project(DeepFilterDenoise VERSION 0.1.0)
+project(DeepFilterDenoise VERSION 0.1.1)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "")
 
 add_subdirectory(third_party/JUCE)
 
-# Avid AAX SDK (from my.avid.com; not redistributed: unzip into third_party/aax)
-set(AAX_SDK ${CMAKE_SOURCE_DIR}/third_party/aax/aax-sdk-2-10-0)
-if(EXISTS ${AAX_SDK}/Interfaces)
-    juce_set_aax_sdk_path(${AAX_SDK})
-    set(DF_FORMATS AU VST3 AAX)
-else()
-    set(DF_FORMATS AU VST3)
-endif()
+# The AAX uses the copy of Avid's SDK that comes with JUCE (GPLv3 option), so all the source is public
+set(DF_FORMATS AU VST3 AAX)
 
 # DeepFilterNet (Rust) through our small C wrapper: built by build.sh with cargo
 set(DFWRAP_LIB ${CMAKE_SOURCE_DIR}/rust/dfwrap/target/universal/libdfwrap.a)

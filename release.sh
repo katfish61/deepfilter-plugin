@@ -39,6 +39,11 @@ if [ "$NOTARIZE" = 1 ]; then
   xcrun notarytool history --keychain-profile "$PROFILE" >/dev/null 2>&1 \
     || die "no working Apple notarization login: run ./release.sh --login (or check the internet connection)"
 fi
+# the disk image names the exact source it was built from (the licence asks for it), so that has to be on GitHub
+[ -z "$(git status --porcelain)" ] || die "commit your changes first"
+COMMIT="$(git rev-parse HEAD)"
+git fetch -q origin && git merge-base --is-ancestor "$COMMIT" origin/main || die "push to GitHub first"
+SOURCE_URL="https://github.com/katfish61/deepfilter-plugin/tree/$COMMIT"
 VERSION="$(defaults read "$ART/AU/$NAME.component/Contents/Info" CFBundleShortVersionString)" || die "run ./build.sh first"
 
 echo "== Signing the AAX"
@@ -84,9 +89,15 @@ Other apps (VST3):  DeepFilter Denoise.vst3
                     /Library/Audio/Plug-Ins/VST3
 
 macOS may ask for your password. Then open your audio app again.
+
+This is free software under the GNU Affero General Public License, version 3 (see Licence.txt), with no warranty.
+You may use, share and change it under those terms. Source code for this version:
+$SOURCE_URL
 TXT
+cp LICENSE "$STAGE/Licence.txt"
 { echo "DeepFilter Denoise uses DeepFilterNet by Hendrik Schroeter and contributors (MIT licence, below)"
-  echo "and the JUCE framework (juce.com)."; echo; cat third_party/DeepFilterNet/LICENSE-MIT; } > "$STAGE/Third-party notices.txt"
+  echo "and the JUCE framework (juce.com, AGPLv3), with Avid's AAX SDK and Steinberg's VST 3 SDK (GPLv3)."
+  echo "The Rust libraries it uses are listed in rust/dfwrap/Cargo.lock in the source."; echo; cat third_party/DeepFilterNet/LICENSE-MIT; } > "$STAGE/Third-party notices.txt"
 
 DMG="$OUT/DeepFilter-Denoise-$VERSION.dmg"
 echo "== Making $DMG"

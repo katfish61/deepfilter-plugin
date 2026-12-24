@@ -1,3 +1,5 @@
+// DeepFilter Denoise. Copyright (C) 2026 Keith Tunney
+// SPDX-License-Identifier: AGPL-3.0-only
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
 
