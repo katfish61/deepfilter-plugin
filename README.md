@@ -3,6 +3,14 @@
 A speech noise-reduction plug-in (AU, VST3 and AAX, for macOS 11 or later) built on
 [DeepFilterNet 3](https://github.com/Rikorose/DeepFilterNet) by Hendrik Schröter et al.
 
+**[Download the latest version](https://github.com/katfish61/deepfilter-plugin/releases/latest)**: a disk image, signed
+and notarized by Apple. Open it and follow `Install.txt`.
+
+[![Donate with PayPal](https://img.shields.io/badge/Donate-PayPal-0070ba?logo=paypal&logoColor=white)](https://paypal.me/keithtunney)
+
+If it saves you time and you'd like to say thanks, contributions are welcome through
+[PayPal](https://paypal.me/keithtunney).
+
 - **Max reduction** 3–60 dB, or **Full** (no limit). Sets the most it takes off, so the background stays natural.
   Measured: 6 → 6.0 dB, 18 → 18.0 dB, Full → about 48 dB on steady noise.
 - **Mix** (cleaned vs original, kept in time with each other) and **Output** (±12 dB).
